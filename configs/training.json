@@ -1,0 +1,66 @@
+{
+  "hosts": ["monet", "lvr", "ilvr", "ivtlr"],
+  "seed": 43,
+  "dropout": 0.05,
+  "margin_cap": 2.0,
+  "max_trace_tokens": 96,
+  "optimizer": "AdamW",
+  "precision": "bfloat16",
+  "max_grad_norm": 1.0,
+  "weight_decay": 0.01,
+  "lr_schedule": "linear",
+  "intervals": [
+    {
+      "name": "initialize",
+      "balanced_guide": true,
+      "selected_only": true,
+      "steps": 1600,
+      "batch_size": 4,
+      "warmup_steps": 80,
+      "learning_rates": {"adapter": 5e-5, "router": 5e-5},
+      "decay_bias": false,
+      "loss": {"answer": 1, "balance": 0.01, "strength": 0},
+      "guide": [[1, 0.1], [200, 0]],
+      "short_path": {"steps": 400, "depths": [1,2,3,4,5,6,7], "text": 0.1}
+    },
+    {
+      "name": "refine",
+      "steps": 200,
+      "batch_size": 6,
+      "warmup_steps": 10,
+      "learning_rates": {"adapter": 1e-5, "router": 1e-5},
+      "decay_bias": false,
+      "loss": {"answer": 1, "balance": 0.01, "strength": 0.01}
+    },
+    {
+      "name": "calibrate",
+      "sample_offset": 6400,
+      "steps": 200,
+      "batch_size": 6,
+      "warmup_steps": 10,
+      "learning_rates": {"router": 1e-5},
+      "decay_bias": true,
+      "loss": {"calibration": 1},
+      "probe_positions": [0,1,2,3,4,5,6,7]
+    },
+    {
+      "name": "joint",
+      "steps": 128,
+      "batch_size": 4,
+      "warmup_steps": 8,
+      "learning_rates": {"adapter": 8e-6, "router": 4e-6},
+      "decay_bias": true,
+      "loss": {"answer": 1, "balance": 0.01, "strength": 0.005},
+      "guide": [[1, 0.04], [24, 0.04], [64, 0]],
+      "short_path": {
+        "steps": 128,
+        "rows": 2,
+        "anchor_steps": 24,
+        "anchor_depths": [3,4,5,6],
+        "depths": [1,2,3,4,5,6,7],
+        "text": 0.1,
+        "conditioned_answer": {"monet": 0, "lvr": 0.1, "ilvr": 0, "ivtlr": 0}
+      }
+    }
+  ]
+}

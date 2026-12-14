@@ -1,0 +1,5 @@
+vllm==0.10.0
+torch==2.7.1
+transformers==4.54.0
+qwen-vl-utils==0.0.14
+Pillow>=9.1
